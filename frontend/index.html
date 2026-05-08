@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Gia Sư Toán AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="window._katexOk=true"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--bd:#2e3250;
+  --acc:#6366f1;--acc2:#818cf8;
+  --green:#10b981;--amber:#f59e0b;
+  --tx:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;overflow:hidden}
+
+/* ── Sidebar ── */
+#sb{width:290px;min-width:260px;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;transition:width .3s}
+.sbh{padding:18px 16px 14px;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,#1e1b4b,#1a1d27)}
+.app-title{font-size:17px;font-weight:700;color:var(--acc2);display:flex;align-items:center;gap:8px}
+.app-sub{font-size:10px;color:var(--tx3);margin-top:3px}
+.sbs{padding:11px 14px;border-bottom:1px solid var(--bd)}
+.lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--tx3);margin-bottom:7px}
+.field{width:100%;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;color:var(--tx);padding:7px 11px;font-size:13px;outline:none;transition:border-color .2s;font-family:inherit}
+.field:focus{border-color:var(--acc)}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.gb{background:var(--bg3);border:1px solid var(--bd);border-radius:6px;color:var(--tx2);padding:5px 3px;font-size:12px;cursor:pointer;text-align:center;transition:all .15s}
+.gb:hover{border-color:var(--acc);color:var(--acc2)}
+.gb.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.atabs{display:flex;gap:4px}
+.at{flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx2);font-size:11px;cursor:pointer;text-align:center;transition:all .15s}
+.at:hover{border-color:var(--acc)}
+.at.ta{background:#064e3b;border-color:var(--green);color:var(--green)}
+.at.sa{background:#451a03;border-color:var(--amber);color:var(--amber)}
+.at.aa{background:#1e1b4b;border-color:var(--acc);color:var(--acc2)}
+.parea{flex:1;overflow-y:auto;padding:12px 14px}
+.sr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px}
+.sl{color:var(--tx3)}.sv{color:var(--tx);font-weight:600}
+.tg-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tg{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.tg-t{background:#1e1b4b;color:var(--acc2);border:1px solid #312e81}
+.tg-w{background:#450a0a;color:#fca5a5;border:1px solid #7f1d1d}
+.tg-c{background:#022c22;color:#6ee7b7;border:1px solid #064e3b}
+.empty{color:var(--tx3);font-size:11px;font-style:italic;text-align:center;padding:6px 0}
+
+/* ── API key modal ── */
+#modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center}
+#modal{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;padding:28px;width:420px;max-width:90vw}
+.modal-title{font-size:18px;font-weight:700;color:var(--acc2);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--tx2);margin-bottom:18px;line-height:1.5}
+.modal-input{width:100%;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;color:var(--tx);padding:10px 14px;font-size:14px;outline:none;margin-bottom:12px;font-family:monospace}
+.modal-input:focus{border-color:var(--acc)}
+.modal-btn{width:100%;background:var(--acc);border:none;border-radius:8px;color:#fff;padding:11px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.modal-btn:hover{background:var(--acc2)}
+.modal-hint{font-size:11px;color:var(--tx3);margin-top:10px;text-align:center}
+.modal-link{color:var(--acc2);text-decoration:none}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#ch{padding:13px 18px;background:var(--bg2);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cht{font-size:15px;font-weight:600}
+.ch-right{display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+.ba{background:#1e1b4b;color:var(--acc2)}
+.bt{background:#064e3b;color:var(--green)}
+.bs{background:#451a03;color:var(--amber)}
+.key-btn{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;color:var(--tx2);padding:5px 10px;font-size:11px;cursor:pointer;transition:all .15s}
+.key-btn:hover{border-color:var(--acc);color:var(--acc2)}
+#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+
+/* Welcome */
+#welcome{margin:auto;text-align:center;max-width:480px;padding:20px 0}
+.wi{font-size:52px;margin-bottom:14px}
+.wt{font-size:22px;font-weight:700;color:var(--acc2);margin-bottom:8px}
+.ws{color:var(--tx2);font-size:13px;line-height:1.6;margin-bottom:20px}
+.qw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qb{background:var(--bg3);border:1px solid var(--bd);border-radius:20px;color:var(--tx2);padding:7px 15px;font-size:12px;cursor:pointer;transition:all .15s}
+.qb:hover{border-color:var(--acc);color:var(--acc2);background:#1e1b4b}
+
+/* Messages */
+.msg{display:flex;gap:10px;max-width:87%;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.bot{align-self:flex-start}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.av-u{background:#1e1b4b}.av-t{background:#064e3b}.av-s{background:#451a03}
+.bub{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 15px;font-size:14px;line-height:1.7;max-width:100%}
+.msg.user .bub{background:#1e1b4b;border-color:#312e81}
+.agl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.agl-t{color:var(--green)}.agl-s{color:var(--amber)}
+.cnt h1,.cnt h2,.cnt h3{color:var(--acc2);margin:10px 0 5px}
+.cnt p{margin-bottom:7px}
+.cnt code{background:var(--bg3);border-radius:4px;padding:2px 6px;font-family:monospace;font-size:13px;color:#a78bfa}
+.cnt pre{background:var(--bg3);border-radius:8px;padding:12px;overflow-x:auto;margin:7px 0}
+.cnt pre code{background:none;padding:0}
+.cnt blockquote{border-left:3px solid var(--acc);padding-left:12px;color:var(--tx2);margin:7px 0}
+.cnt ul,.cnt ol{padding-left:20px;margin-bottom:7px}
+.cnt li{margin-bottom:3px}
+.cnt strong{color:#f1f5f9}
+.cnt .katex-display{overflow-x:auto;overflow-y:hidden}
+.weak-note{background:#450a0a;border:1px solid #7f1d1d;border-radius:8px;padding:7px 11px;font-size:11px;color:#fca5a5;margin-top:8px}
+.fup{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd)}
+.fup-lbl{font-size:10px;color:var(--tx3);margin-bottom:6px}
+.fup-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.fb{background:var(--bg3);border:1px solid var(--bd);border-radius:20px;color:var(--tx2);padding:4px 11px;font-size:11px;cursor:pointer;transition:all .15s}
+.fb:hover{border-color:var(--green);color:var(--green)}
+.srcs{margin-top:7px;font-size:11px;color:var(--tx3)}
+.si{display:inline-block;background:var(--bg3);border-radius:4px;padding:2px 7px;margin:2px;border:1px solid var(--bd)}
+
+/* Typing */
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:tp 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+
+/* Input */
+#ia{padding:14px 18px;background:var(--bg2);border-top:1px solid var(--bd)}
+.ir{display:flex;gap:8px;align-items:flex-end}
+#mi{flex:1;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);padding:11px 15px;font-size:14px;outline:none;resize:none;min-height:44px;max-height:130px;line-height:1.5;font-family:inherit;transition:border-color .2s}
+#mi:focus{border-color:var(--acc)}
+#mi::placeholder{color:var(--tx3)}
+#sb-btn{background:var(--acc);border:none;border-radius:10px;color:#fff;width:44px;height:44px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+#sb-btn:hover{background:var(--acc2);transform:scale(1.05)}
+#sb-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hint{font-size:10px;color:var(--tx3);margin-top:5px;text-align:center}
+
+/* Loading bar */
+#load-bar{position:fixed;top:0;left:0;right:0;height:2px;background:var(--acc);z-index:200;transform-origin:left;transition:transform .3s;transform:scaleX(0);display:none}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+@media(max-width:700px){#sb{display:none}}
+</style>
+</head>
+<body>
+
+<div id="load-bar"></div>
+
+<!-- ── API Key Modal ── -->
+<div id="modal-bg" style="display:none">
+  <div id="modal">
+    <div class="modal-title">🔑 Nhập DeepSeek API Key</div>
+    <div class="modal-sub">API key được lưu trên trình duyệt của em, không gửi đến đâu ngoài DeepSeek.<br/>Lấy key miễn phí tại <a class="modal-link" href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a></div>
+    <input id="key-input" class="modal-input" type="password" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx"/>
+    <button class="modal-btn" onclick="saveApiKey()">Lưu & Bắt đầu học</button>
+    <div class="modal-hint">Key được lưu trong localStorage · <span style="cursor:pointer;color:var(--acc2)" onclick="hideModal()">Bỏ qua (demo)</span></div>
+  </div>
+</div>
+
+<!-- ── Sidebar ── -->
+<div id="sb">
+  <div class="sbh">
+    <div class="app-title">🎓 Gia Sư Toán AI</div>
+    <div class="app-sub">Multi-Agent · DeepSeek · Lớp 6–12</div>
+  </div>
+
+  <div class="sbs">
+    <div class="lbl">Học sinh</div>
+    <input id="sname" class="field" placeholder="Tên của em..." value="Học sinh"/>
+  </div>
+
+  <div class="sbs">
+    <div class="lbl">Lớp đang học</div>
+    <div class="gg" id="gg"></div>
+  </div>
+
+  <div class="sbs">
+    <div class="lbl">Bộ sách</div>
+    <select id="bsel" class="field">
+      <option value="">-- Tự động --</option>
+    </select>
+  </div>
+
+  <div class="sbs">
+    <div class="lbl">Chế độ học</div>
+    <div class="atabs">
+      <div class="at aa" data-m="auto" onclick="setMode('auto')">🤖 Tự động</div>
+      <div class="at" data-m="tutor" onclick="setMode('tutor')">📚 Lý thuyết</div>
+      <div class="at" data-m="solution" onclick="setMode('solution')">✏️ Giải bài</div>
+    </div>
+  </div>
+
+  <div class="parea">
+    <div class="lbl" style="margin-bottom:10px">📊 Hồ sơ học tập</div>
+    <div class="sr"><span class="sl">Tổng câu hỏi</span><span class="sv" id="p-total">0</span></div>
+    <div class="sr"><span class="sl">Giải bài</span><span class="sv" id="p-solve">0</span></div>
+    <div class="sr"><span class="sl">Học lý thuyết</span><span class="sv" id="p-theory">0</span></div>
+
+    <div class="lbl" style="margin-top:13px;margin-bottom:6px">Chủ đề hay hỏi</div>
+    <div class="tg-wrap" id="p-topics"><div class="empty">Chưa có dữ liệu</div></div>
+
+    <div class="lbl" style="margin-top:13px;margin-bottom:6px">⚠️ Cần cải thiện</div>
+    <div class="tg-wrap" id="p-weak"><div class="empty">Chưa phát hiện</div></div>
+
+    <div class="lbl" style="margin-top:13px;margin-bottom:6px">📖 Chương đã học</div>
+    <div class="tg-wrap" id="p-ch"><div class="empty">Chưa học chương nào</div></div>
+
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd);display:flex;gap:6px">
+      <button onclick="showModal()" class="key-btn" style="flex:1">🔑 Đổi API Key</button>
+      <button onclick="clearProfile()" class="key-btn" style="flex:1;color:#f87171;border-color:#7f1d1d">🗑 Xoá hồ sơ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Chat ── -->
+<div id="main">
+  <div id="ch">
+    <div class="cht">💬 Gia sư Toán AI</div>
+    <div class="ch-right">
+      <div id="data-status" style="font-size:11px;color:var(--tx3)">⏳ Đang tải dữ liệu...</div>
+      <div class="badge ba" id="mode-badge">🤖 Tự động</div>
+    </div>
+  </div>
+
+  <div id="msgs">
+    <div id="welcome">
+      <div class="wi">🧮</div>
+      <div class="wt">Chào em! Thầy/Cô đây 👋</div>
+      <div class="ws">Em có thể hỏi bất cứ điều gì về Toán học.<br/>
+        Hệ thống sẽ tự động <strong>giải bài từng bước</strong> hoặc <strong>dạy lý thuyết cá nhân hóa</strong>.</div>
+      <div class="qw">
+        <button class="qb" onclick="qa('Giải hệ phương trình: 2x + y = 5 và x - y = 1')">📝 Giải hệ phương trình</button>
+        <button class="qb" onclick="qa('Đạo hàm là gì? Giải thích trực quan cho em')">📐 Khái niệm đạo hàm</button>
+        <button class="qb" onclick="qa('Tính diện tích hình thang đáy lớn 8cm đáy nhỏ 5cm chiều cao 4cm')">📏 Bài tập hình học</button>
+        <button class="qb" onclick="qa('Em chưa hiểu tính đơn điệu hàm số, giải thích giúp em')">📊 Tính đơn điệu</button>
+        <button class="qb" onclick="qa('Chứng minh tổng ba góc trong tam giác bằng 180 độ')">📐 Chứng minh hình học</button>
+        <button class="qb" onclick="qa('Ôn tập phương trình bậc hai giúp em')">🔄 Phương trình bậc 2</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ia">
+    <div class="ir">
+      <textarea id="mi" placeholder="Em hỏi gì đây... (Enter gửi · Shift+Enter xuống dòng)" rows="1"></textarea>
+      <button id="sb-btn" onclick="send()" title="Gửi">➤</button>
+    </div>
+    <div class="hint">Hỗ trợ LaTeX: $x^2+y^2=r^2$ · Markdown · Không cần server — chạy thẳng trên trình duyệt</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 1. CONSTANTS & STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+const MODEL = 'deepseek-chat';
+const LS_KEY  = 'giasu_apikey';
+const LS_PROF = 'giasu_profile';
+const SID = 'stu_' + (localStorage.getItem('giasu_sid') || (() => {
+  const id = Math.random().toString(36).slice(2,9);
+  localStorage.setItem('giasu_sid', id);
+  return id;
+})());
+
+const VI_STOP = new Set([
+  'của','là','và','các','có','trong','với','được','để','cho','một','những',
+  'này','đó','từ','khi','như','về','hay','hoặc','thì','mà','nếu','theo',
+  'trên','dưới','ta','thi','số','bài','toán','giải','tính','tìm','hãy','biết'
+]);
+
+let theoryData = [];    // Loaded from data.json
+let grade = null;
+let mode  = 'auto';     // auto | tutor | solution
+let history = [];       // Conversation history [{role,content}]
+let busy = false;
+let typingN = 0;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 2. API KEY MANAGEMENT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function getApiKey() { return localStorage.getItem(LS_KEY) || ''; }
+
+function saveApiKey() {
+  const k = document.getElementById('key-input').value.trim();
+  if (!k) return alert('Vui lòng nhập API key!');
+  localStorage.setItem(LS_KEY, k);
+  hideModal();
+}
+
+function showModal() {
+  document.getElementById('key-input').value = getApiKey();
+  document.getElementById('modal-bg').style.display = 'flex';
+}
+
+function hideModal() {
+  document.getElementById('modal-bg').style.display = 'none';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 3. DATA LOADER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function loadData() {
+  const status = document.getElementById('data-status');
+  try {
+    const res = await fetch('./data.json');
+    if (!res.ok) throw new Error('Không tìm thấy data.json');
+    theoryData = await res.json();
+    status.textContent = `✅ ${theoryData.length} lý thuyết`;
+    status.style.color = 'var(--green)';
+
+    // Build book series list
+    const books = [...new Set(theoryData.map(d => d.book_series).filter(Boolean))].sort();
+    const sel = document.getElementById('bsel');
+    sel.innerHTML = '<option value="">-- Tự động --</option>';
+    books.forEach(b => {
+      const o = document.createElement('option');
+      o.value = b; o.textContent = b;
+      sel.appendChild(o);
+    });
+  } catch(e) {
+    status.textContent = '❌ Chưa có data.json';
+    status.style.color = '#f87171';
+    console.error('Load data failed:', e);
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 4. SEARCH ENGINE (BM25-like in JS)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function tokenize(text) {
+  return text.toLowerCase()
+    .replace(/[^\wÀ-ỹ\s\$\+\-\=\^\*\\]/g,' ')
+    .split(/\s+/)
+    .filter(t => t.length > 1 && !VI_STOP.has(t));
+}
+
+function searchTheory(query, { gradeFilter=null, bookFilter=null, topK=8 } = {}) {
+  if (!theoryData.length) return [];
+
+  const qTokens = tokenize(query);
+  if (!qTokens.length) return [];
+
+  let pool = theoryData;
+  if (gradeFilter) pool = pool.filter(d => d.grade === gradeFilter);
+  if (bookFilter)  pool = pool.filter(d => d.book_series === bookFilter);
+  if (!pool.length) pool = theoryData; // Fallback
+
+  const scored = pool.map(doc => {
+    const ft = doc.full_text || '';
+    let score = 0;
+    for (const qt of qTokens) {
+      // Content match (weighted 3x)
+      const cMatches = (doc.content.toLowerCase().match(new RegExp(qt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')) || []).length;
+      // Keyword match (weighted 2x)
+      const kMatches = (doc.keywords.toLowerCase().match(new RegExp(qt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')) || []).length;
+      // Chapter/lesson match (weighted 1x)
+      const hMatches = (doc.chapter.toLowerCase() + doc.lesson.toLowerCase()).includes(qt) ? 1 : 0;
+      score += cMatches * 3 + kMatches * 2 + hMatches;
+    }
+    return { doc, score };
+  });
+
+  return scored
+    .filter(x => x.score > 0)
+    .sort((a,b) => b.score - a.score)
+    .slice(0, topK)
+    .map(x => x.doc);
+}
+
+function formatTheoryContext(results, maxChars=3500) {
+  if (!results.length) return 'Không tìm thấy lý thuyết liên quan.';
+  const lines = ['=== LÝ THUYẾT LIÊN QUAN ===\n'];
+  let total = 0;
+  const byChapter = {};
+  for (const r of results) {
+    const key = r.chapter + '||' + r.lesson;
+    if (!byChapter[key]) byChapter[key] = { chapter:r.chapter, lesson:r.lesson, entries:[] };
+    byChapter[key].entries.push(r);
+  }
+  for (const { chapter, lesson, entries } of Object.values(byChapter)) {
+    let block = `📚 Chương: ${chapter}\n   Bài: ${lesson}\n`;
+    for (const e of entries) {
+      block += `   [${e.type}] ${e.section}: ${e.content}\n`;
+    }
+    block += '\n';
+    if (total + block.length > maxChars) break;
+    lines.push(block);
+    total += block.length;
+  }
+  return lines.join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 5. STUDENT TRACKER (localStorage)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const DEF_PROFILE = {
+  student_id:'', name:'Học sinh', grade:null, book_series:null,
+  total_questions:0, solve_questions:0, theory_questions:0,
+  topic_frequency:{}, weak_topics:[], chapters_studied:[],
+};
+
+function loadProfile() {
+  try {
+    const all = JSON.parse(localStorage.getItem(LS_PROF) || '{}');
+    return all[SID] ? { ...DEF_PROFILE, ...all[SID] } : { ...DEF_PROFILE, student_id: SID };
+  } catch { return { ...DEF_PROFILE, student_id: SID }; }
+}
+
+function saveProfile(p) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LS_PROF) || '{}');
+    all[SID] = p;
+    localStorage.setItem(LS_PROF, JSON.stringify(all));
+  } catch(e) { console.error('Save profile error:', e); }
+}
+
+function addInteraction(userMsg, agentType, topics, weakAreas, chapter) {
+  const p = loadProfile();
+  p.total_questions++;
+  if (agentType === 'solution') p.solve_questions++; else p.theory_questions++;
+
+  // Topic frequency
+  for (const t of topics) {
+    if (t.trim()) p.topic_frequency[t] = (p.topic_frequency[t] || 0) + 1;
+  }
+
+  // Weak topics
+  for (const area of weakAreas) {
+    if (!area.trim()) continue;
+    const ex = p.weak_topics.find(w => w.topic === area);
+    if (ex) ex.count++;
+    else p.weak_topics.push({ topic: area, count: 1 });
+  }
+  p.weak_topics.sort((a,b) => b.count - a.count);
+  p.weak_topics = p.weak_topics.slice(0, 10);
+
+  if (chapter && !p.chapters_studied.includes(chapter)) {
+    p.chapters_studied.push(chapter);
+  }
+
+  saveProfile(p);
+  renderProfile();
+}
+
+function getLearningSummary() {
+  const p = loadProfile();
+  const lines = ['=== HỒ SƠ HỌC SINH ==='];
+  lines.push(`Tên: ${p.name}`);
+  if (p.grade) lines.push(`Lớp: ${p.grade}`);
+  if (p.book_series) lines.push(`Bộ sách: ${p.book_series}`);
+  lines.push(`Tổng câu hỏi đã hỏi: ${p.total_questions}`);
+
+  const topTopics = Object.entries(p.topic_frequency)
+    .sort((a,b) => b[1]-a[1]).slice(0,5);
+  if (topTopics.length) {
+    lines.push('Chủ đề hay hỏi: ' + topTopics.map(([t,c]) => `${t}(${c} lần)`).join(', '));
+  }
+  if (p.weak_topics.length) {
+    lines.push('⚠️ Điểm yếu: ' + p.weak_topics.slice(0,3).map(w => `${w.topic}(${w.count} lần)`).join(', '));
+  }
+  if (p.chapters_studied.length) {
+    lines.push('Chương đã học: ' + p.chapters_studied.slice(-4).join(', '));
+  }
+  return lines.join('\n');
+}
+
+function getWeakTopics() {
+  return loadProfile().weak_topics.slice(0,3).map(w => w.topic);
+}
+
+function clearProfile() {
+  if (!confirm('Xoá toàn bộ hồ sơ học tập?')) return;
+  const all = JSON.parse(localStorage.getItem(LS_PROF) || '{}');
+  delete all[SID];
+  localStorage.setItem(LS_PROF, JSON.stringify(all));
+  history = [];
+  renderProfile();
+}
+
+function renderProfile() {
+  const p = loadProfile();
+  document.getElementById('p-total').textContent = p.total_questions;
+  document.getElementById('p-solve').textContent = p.solve_questions;
+  document.getElementById('p-theory').textContent = p.theory_questions;
+
+  const tEl = document.getElementById('p-topics');
+  const topics = Object.entries(p.topic_frequency).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  tEl.innerHTML = topics.length
+    ? topics.map(([t,c]) => `<span class="tg tg-t">${t} <small>(${c})</small></span>`).join('')
+    : '<div class="empty">Chưa có dữ liệu</div>';
+
+  const wEl = document.getElementById('p-weak');
+  wEl.innerHTML = p.weak_topics.length
+    ? p.weak_topics.slice(0,4).map(w => `<span class="tg tg-w">⚠️ ${w.topic}</span>`).join('')
+    : '<div class="empty">Chưa phát hiện</div>';
+
+  const cEl = document.getElementById('p-ch');
+  cEl.innerHTML = p.chapters_studied.length
+    ? p.chapters_studied.slice(-4).map(c => `<span class="tg tg-c">${c.length>24?c.slice(0,24)+'…':c}</span>`).join('')
+    : '<div class="empty">Chưa học chương nào</div>';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 6. DEEPSEEK API CALL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function callDeepSeek(messages, { maxTokens=2000, temperature=0.5 } = {}) {
+  const key = getApiKey();
+  if (!key) throw new Error('Chưa có API key. Nhấn "🔑 Đổi API Key" để nhập.');
+
+  const res = await fetch(DEEPSEEK_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key,
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages,
+      max_tokens: maxTokens,
+      temperature,
+      response_format: { type: 'json_object' },
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `DeepSeek API lỗi ${res.status}`);
+  }
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+function parseJSON(raw) {
+  try { return JSON.parse(raw); }
+  catch {
+    const m = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (m) try { return JSON.parse(m[1]); } catch {}
+    return null;
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 7. SOLUTION AGENT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const SOLUTION_SYS = `Bạn là gia sư Toán chuyên nghiệp. Giải bài toán chi tiết, từng bước dựa trên LÝ THUYẾT đã cung cấp.
+
+NGUYÊN TẮC:
+1. Trích dẫn định lý/công thức liên quan trước khi giải
+2. Giải từng bước có đánh số, giải thích lý do mỗi bước
+3. Công thức LaTeX: inline $...$ hoặc block $$...$$
+4. Thêm bước kiểm tra kết quả nếu có thể
+5. Tiếng Việt, thân thiện, động viên học sinh
+
+FORMAT JSON bắt buộc:
+{"solution":"Lời giải Markdown+LaTeX đầy đủ","topics":["chủ đề"],"weak_areas":["điểm yếu phát hiện"],"difficulty":"dễ|trung bình|khó","chapter_reference":"tên chương"}`;
+
+async function solutionAgent(question) {
+  const book = document.getElementById('bsel').value || null;
+  const results = searchTheory(question, { gradeFilter: grade, bookFilter: book, topK: 10 });
+  const ctx = formatTheoryContext(results);
+  const summary = getLearningSummary();
+  const weaks = getWeakTopics();
+
+  const userContent = `${ctx}\n\n${summary}\n\n---\nBÀI TOÁN:\n${question}${weaks.length ? `\n\nLưu ý: học sinh hay gặp khó với: ${weaks.join(', ')}` : ''}\n\nTrả về JSON theo format đã quy định.`;
+
+  const messages = [
+    { role: 'system', content: SOLUTION_SYS },
+    ...history.slice(-6).filter(m => m.role !== 'system'),
+    { role: 'user', content: userContent },
+  ];
+
+  const raw = await callDeepSeek(messages, { maxTokens: 2500, temperature: 0.3 });
+  const data = parseJSON(raw) || { solution: raw, topics: [], weak_areas: [], difficulty: 'trung bình' };
+
+  addInteraction(question, 'solution', data.topics||[], data.weak_areas||[], data.chapter_reference||null);
+
+  return {
+    response: data.solution || raw,
+    topics: data.topics || [],
+    weak_areas: data.weak_areas || [],
+    follow_up_questions: [],
+    suggested_review: [],
+    theory_used: results.slice(0,3),
+    difficulty: data.difficulty || 'trung bình',
+    agent_type: 'solution',
+  };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 8. TUTOR AGENT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const TUTOR_SYS = `Bạn là gia sư Toán thông minh, kiên nhẫn theo phong cách Socratic. Dạy Toán lớp 6-12.
+
+PHONG CÁCH:
+1. Cá nhân hóa: dựa trên HỒ SƠ HỌC SINH để điều chỉnh cách dạy
+2. Gợi mở: đặt 1-2 câu hỏi kiểm tra hiểu bài cuối mỗi phần
+3. Nhận diện khó khăn: phát hiện hiểu sai, thiếu nền tảng
+4. Kết nối: liên hệ bài mới với kiến thức học sinh đã biết
+5. Khuyến khích: không phán xét lỗi sai
+
+SMART TEACHING:
+- Hỏi cơ bản → giải thích từ nền, ví dụ trực quan
+- Hỏi nâng cao → đi sâu lý thuyết tổng quát
+- Hay hỏi lại → kiểm tra hiểu bài trước khi tiến
+- Điểm yếu → củng cố nền tảng ưu tiên
+
+FORMAT JSON:
+{"response":"Nội dung Markdown+LaTeX","follow_up_questions":["Câu hỏi?"],"topics":["chủ đề"],"weak_areas":["điểm yếu"],"suggested_review":["ôn thêm"]}`;
+
+function buildAdaptiveHint(message) {
+  const weaks = getWeakTopics();
+  const p = loadProfile();
+  const freqs = Object.entries(p.topic_frequency).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t])=>t);
+  const lines = ['=== GỢI Ý DẠY CÁ NHÂN HÓA ==='];
+  if (weaks.length) lines.push(`⚠️ Học sinh yếu: ${weaks.join(', ')} → Củng cố nền tảng nếu liên quan`);
+  if (freqs.length) lines.push(`📊 Hay hỏi về: ${freqs.join(', ')} → Kết nối kiến thức nếu phù hợp`);
+  const ml = message.toLowerCase();
+  if (/không hiểu|không biết|khó|giải thích/.test(ml)) lines.push('💡 Học sinh đang gặp khó → Giải thích từ cơ bản, ví dụ thực tế');
+  else if (/ôn|luyện|kiểm tra/.test(ml)) lines.push('📝 Muốn ôn tập → Cho bài tập, kiểm tra hiểu bài');
+  else if (/là gì|tại sao|như thế nào|\?/.test(ml)) lines.push('🤔 Hỏi lý thuyết → Giải thích trực quan trước, công thức sau');
+  return lines.join('\n');
+}
+
+async function tutorAgent(message) {
+  const book = document.getElementById('bsel').value || null;
+  const results = searchTheory(message, { gradeFilter: grade, bookFilter: book, topK: 8 });
+  const ctx = formatTheoryContext(results, 3000);
+  const summary = getLearningSummary();
+  const hint = buildAdaptiveHint(message);
+
+  const userContent = `${ctx}\n\n${summary}\n\n${hint}\n\n---\nCÂU HỎI HỌC SINH:\n${message}\n\nTrả về JSON theo format đã quy định.`;
+
+  const messages = [
+    { role: 'system', content: TUTOR_SYS },
+    ...history.slice(-8).filter(m => m.role !== 'system'),
+    { role: 'user', content: userContent },
+  ];
+
+  const raw = await callDeepSeek(messages, { maxTokens: 2000, temperature: 0.6 });
+  const data = parseJSON(raw) || { response: raw, follow_up_questions: [], topics: [], weak_areas: [] };
+
+  addInteraction(message, 'tutor', data.topics||[], data.weak_areas||[], null);
+
+  return {
+    response: data.response || raw,
+    topics: data.topics || [],
+    weak_areas: data.weak_areas || [],
+    follow_up_questions: data.follow_up_questions || [],
+    suggested_review: data.suggested_review || [],
+    theory_used: results.slice(0,3),
+    agent_type: 'tutor',
+  };
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 9. ORCHESTRATOR (intent router)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const SOLVE_KW = ['giải','tính','tìm','chứng minh','rút gọn','giải phương trình',
+  'giải hệ','tính diện tích','tính thể tích','bài toán','cho biết','câu a','câu b',
+  'bài 1','bài 2','bài 3'];
+const TUTOR_KW = ['là gì','định nghĩa','khái niệm','giải thích','tại sao','vì sao',
+  'làm thế nào','không hiểu','ôn tập','nhắc lại','ví dụ','minh họa','lý thuyết','định lý'];
+
+function classifyIntent(msg) {
+  const ml = msg.toLowerCase();
+  const s = SOLVE_KW.reduce((n,kw) => n + (ml.includes(kw)?1:0), 0);
+  const t = TUTOR_KW.reduce((n,kw) => n + (ml.includes(kw)?1:0), 0);
+  const hasMath = /[\d\+\-\=\^\(\)xy]/.test(msg);
+  if (hasMath && s > 0) return 'solution';
+  if (s > t) return 'solution';
+  if (t > s) return 'tutor';
+  return (msg.length < 200 && hasMath) ? 'solution' : 'tutor';
+}
+
+async function orchestrate(message) {
+  const intent = mode === 'auto' ? classifyIntent(message) : mode;
+  if (intent === 'solution') return solutionAgent(message);
+  return tutorAgent(message);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 10. UI — SEND & RENDER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function send() {
+  if (busy) return;
+  const inp = document.getElementById('mi');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  inp.style.height = 'auto';
+
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+
+  addUserBubble(text);
+  history.push({ role: 'user', content: text });
+
+  const tid = showTyping();
+  busy = true;
+  document.getElementById('sb-btn').disabled = true;
+  showLoadBar();
+
+  try {
+    const result = await orchestrate(text);
+    removeTyping(tid);
+    addBotBubble(result);
+    history.push({ role: 'assistant', content: result.response });
+    if (history.length > 20) history = history.slice(-20);
+  } catch(e) {
+    removeTyping(tid);
+    addError(e.message || 'Lỗi không xác định');
+    // Show modal if no API key
+    if (e.message.includes('API key')) setTimeout(showModal, 300);
+  } finally {
+    busy = false;
+    document.getElementById('sb-btn').disabled = false;
+    hideLoadBar();
+  }
+}
+
+function qa(t) { document.getElementById('mi').value = t; send(); }
+
+function addUserBubble(text) {
+  const m = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = `<div class="av av-u">👤</div><div class="bub">${esc(text).replace(/\n/g,'<br>')}</div>`;
+  m.appendChild(d); scroll();
+}
+
+function addBotBubble(data) {
+  const m = document.getElementById('msgs');
+  const isSol = data.agent_type === 'solution';
+  const html = window.marked ? marked.parse(data.response || '') : (data.response || '').replace(/\n/g,'<br>');
+
+  let weakHtml = '';
+  if (data.weak_areas?.length) {
+    weakHtml = `<div class="weak-note">⚠️ Em cần ôn thêm: <strong>${data.weak_areas.join(', ')}</strong></div>`;
+  }
+
+  let fupHtml = '';
+  if (data.follow_up_questions?.length) {
+    const btns = data.follow_up_questions.map(q=>`<button class="fb" onclick="qa(${JSON.stringify(q)})">${q}</button>`).join('');
+    fupHtml = `<div class="fup"><div class="fup-lbl">💡 Em có thể hỏi tiếp:</div><div class="fup-wrap">${btns}</div></div>`;
+  }
+
+  let srcHtml = '';
+  if (data.theory_used?.length) {
+    const items = data.theory_used.slice(0,3).map(t=>`<span class="si">📚 ${(t.chapter||'').slice(0,28)}</span>`).join('');
+    srcHtml = `<div class="srcs">Lý thuyết từ: ${items}</div>`;
+  }
+
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = `
+    <div class="av ${isSol?'av-s':'av-t'}">${isSol?'✏️':'📚'}</div>
+    <div class="bub">
+      <div class="agl ${isSol?'agl-s':'agl-t'}">${isSol?'🔢 Lời giải':'📖 Gia sư'}</div>
+      <div class="cnt">${html}</div>
+      ${weakHtml}${fupHtml}${srcHtml}
+    </div>`;
+  m.appendChild(d);
+
+  setTimeout(() => {
+    if (window._katexOk && window.renderMathInElement) {
+      renderMathInElement(d, {
+        delimiters:[
+          {left:'$$',right:'$$',display:true},
+          {left:'$',right:'$',display:false},
+          {left:'\\[',right:'\\]',display:true},
+          {left:'\\(',right:'\\)',display:false},
+        ],
+        throwOnError:false,
+      });
+    }
+    scroll();
+  }, 80);
+}
+
+function addError(msg) {
+  const m = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = `<div class="bub" style="border-color:#7f1d1d;background:#450a0a;color:#fca5a5">❌ ${esc(msg)}</div>`;
+  m.appendChild(d); scroll();
+}
+
+function showTyping() {
+  const id = 'tp'+(++typingN);
+  const m = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className='msg bot'; d.id=id;
+  d.innerHTML=`<div class="av av-t">🤔</div><div class="bub"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  m.appendChild(d); scroll();
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+function scroll() { const m=document.getElementById('msgs'); m.scrollTop=m.scrollHeight; }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 11. GRADE GRID & MODE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function initGrades() {
+  const g = document.getElementById('gg');
+  for (let i=6;i<=12;i++) {
+    const b = document.createElement('div');
+    b.className='gb'; b.id='g'+i; b.textContent='Lớp '+i;
+    b.onclick = () => {
+      grade = i;
+      document.querySelectorAll('.gb').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      const p = loadProfile(); p.grade=i; saveProfile(p);
+    };
+    g.appendChild(b);
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.at').forEach(t=>t.className='at');
+  const tab = document.querySelector(`.at[data-m="${m}"]`);
+  const badge = document.getElementById('mode-badge');
+  if (m==='auto')     { tab.classList.add('aa'); badge.textContent='🤖 Tự động';  badge.className='badge ba'; }
+  if (m==='tutor')    { tab.classList.add('ta'); badge.textContent='📚 Gia sư';   badge.className='badge bt'; }
+  if (m==='solution') { tab.classList.add('sa'); badge.textContent='✏️ Giải bài'; badge.className='badge bs'; }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 12. LOADING BAR & UTILS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let lbTimer;
+function showLoadBar() {
+  const bar = document.getElementById('load-bar');
+  bar.style.display='block'; bar.style.transform='scaleX(0)';
+  let p=0;
+  lbTimer = setInterval(()=>{ p=Math.min(p+Math.random()*5,90); bar.style.transform=`scaleX(${p/100})`; },200);
+}
+function hideLoadBar() {
+  clearInterval(lbTimer);
+  const bar = document.getElementById('load-bar');
+  bar.style.transform='scaleX(1)';
+  setTimeout(()=>{ bar.style.display='none'; bar.style.transform='scaleX(0)'; }, 300);
+}
+
+function esc(t) {
+  const d=document.createElement('div');
+  d.appendChild(document.createTextNode(t));
+  return d.innerHTML;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 13. INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+document.addEventListener('DOMContentLoaded', async () => {
+  initGrades();
+  renderProfile();
+  await loadData();
+
+  // Restore profile state
+  const p = loadProfile();
+  if (p.name) document.getElementById('sname').value = p.name;
+  if (p.grade) {
+    grade = p.grade;
+    document.getElementById('g'+p.grade)?.classList.add('on');
+  }
+  if (p.book_series) {
+    // Will be set after book select loads
+    setTimeout(() => {
+      document.getElementById('bsel').value = p.book_series || '';
+    }, 500);
+  }
+
+  // Show API key modal if not set
+  if (!getApiKey()) setTimeout(showModal, 800);
+
+  // Input handlers
+  const inp = document.getElementById('mi');
+  inp.addEventListener('input', () => {
+    inp.style.height='auto';
+    inp.style.height=Math.min(inp.scrollHeight,130)+'px';
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  document.getElementById('sname').addEventListener('change', e => {
+    const p = loadProfile(); p.name=e.target.value; saveProfile(p);
+  });
+
+  document.getElementById('bsel').addEventListener('change', e => {
+    const p = loadProfile(); p.book_series=e.target.value||null; saveProfile(p);
+  });
+
+  // Enter to confirm API key
+  document.getElementById('key-input').addEventListener('keydown', e => {
+    if (e.key==='Enter') saveApiKey();
+  });
+});
+</script>
+</body>
+</html>
